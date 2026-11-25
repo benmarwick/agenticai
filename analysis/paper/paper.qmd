@@ -17,7 +17,7 @@ filters:
   - ../templates/scholarly-metadata.lua
   - ../templates/pagebreak.lua
 bibliography: references.bib
-csl: "../templates/society-for-american-archaeology.csl"
+csl: "../templates/chicago-author-date.csl"
 abstract: |
   Archaeologists increasingly ask computers to help with research tasks, from searching literature to writing analysis code. Generative artificial intelligence promises to accelerate this work. These systems can draft code, extract data from publications, and summarize sources quickly. But they also produce deceptively fluent errors: invented citations, unsound statistics, and explanations that fall apart on inspection. Existing prompting advice and reproducibility checklists do not say how to configure and supervise an AI agent across a full analysis. The practical problem is how to keep the researcher responsible for every analytical decision while gaining speed. Here we describe how to use a researcher-directed workflow built from three practices. Researchers learn an open source toolkit for reproducible research (e.g. R, Quarto, Git); configure a local harness with instructions and permissions; and use skills and verification tools that research, plan, execute, and check each analysis. Unlike chatbot use, every plan, command, and file change becomes reviewable; restricted data stay protected through retention controls, local models, or synthetic stand-ins. Getting reliable help from agentic AI has costs that include setup time and expert oversight, but the result is analysis others can inspect, rerun, and trust.
 keywords: |
