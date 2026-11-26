@@ -43,7 +43,7 @@ The conversation in `chat-transcript.md` is a transparently labeled simulation i
 | MCP | `r-mcptools` | `posit-dev/mcptools` | `ff94da04ccb5` (2026-09-28; accessed 2026-10-01) | MIT | Permissive; executes R code in a local session |
 | MCP | `refcheck` | `benchoi93/refcheck` | `f274d33a1a5f` (2026-04-05; accessed 2026-10-01) | MIT | Permissive; verifies BibTeX against Crossref and Semantic Scholar |
 
-*Note: Commit hashes above record the default-branch commits current on the manuscript Table 5 access date (2026-10-01), verified via the GitHub API. Practitioners adopting these tools should inspect source files and record the exact commit hash installed in their own project.*
+*Note: Commit hashes above record the default-branch commits current on the manuscript Table 6 access date (2026-10-01), verified via the GitHub API. Practitioners adopting these tools should inspect source files and record the exact commit hash installed in their own project.*
 
 ## 3. What Is and Is Not Reproducible
 
