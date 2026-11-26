@@ -1,0 +1,18 @@
+variable,status,type,units_or_codes,missing_count,description
+Name,public,factor,"Darl, Ensor, Pedernales, Travis, Wells",0,Archaic dart point morphological type classified by H. Blaine Ensor following Futato (1983)
+Catalog,public,character,Fort Hood catalog ID,0,Unique specimen catalog identifier curated at Fort Hood Texas
+Length,public,numeric,mm,0,Maximum artifact length in millimeters
+Width,public,numeric,mm,0,Maximum artifact width in millimeters
+Thickness,public,numeric,mm,0,Maximum artifact thickness in millimeters
+B.Width,public,numeric,mm,22,Basal width in millimeters (22 specimens lack intact basal width measurements; do not drop globally)
+J.Width,public,numeric,mm,1,Juncture width at blade-haft transition in millimeters
+H.Length,public,numeric,mm,0,Haft element length in millimeters
+Weight,public,numeric,g,0,Artifact mass in grams
+Blade.Sh,public,factor,"E=Excurvate, I=Incurvate, R=Recurvate, S=Straight",2,Blade edge shape
+Base.Sh,public,factor,"E=Excurvate, I=Incurvate, R=Recurvate, S=Straight",2,Base shape
+Should.Sh,public,factor,"E=Excurvate, I=Incurvate, S=Straight, X=None",2,Shoulder shape
+Should.Or,public,factor,"B=Barbed, H=Horizontal, T=Tapered, X=None",2,Shoulder orientation
+Haft.Sh,public,factor,"A=Angular, E=Excurvate, I=Incurvate, R=Recurvate, S=Straight",2,Lateral haft element shape
+Haft.Or,public,factor,"C=Concave, E=Expanding, P=Parallel, T=Contracting, V=Convex",2,Lateral haft element orientation
+TARL,withheld_locational_metadata,character,Texas Archeological Research Laboratory site trinomial,0,Withheld from dart-points-public.csv before agent access to demonstrate locational metadata protection
+Quad,withheld_locational_metadata,character,Fort Hood survey grid quad code,0,Withheld from dart-points-public.csv before agent access to demonstrate locational metadata protection

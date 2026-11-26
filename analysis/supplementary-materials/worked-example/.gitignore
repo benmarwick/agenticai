@@ -1,0 +1,16 @@
+# Never commit API keys, credential files, or restricted locational data to Git.
+# Keep provider keys in local environment variables or the harness credential store,
+# and keep restricted site coordinates outside version control.
+
+# Local environment and credential files
+.env
+.env.*
+
+# Restricted archaeological or locational data
+data/restricted/
+
+# Transient R and Quarto cache artifacts
+.Rhistory
+.RData
+.Rproj.user/
+*_cache/

@@ -1,0 +1,46 @@
+// OpenCode V2 permission configuration for the Fort Hood dart points worked example.
+// Verified syntax for OpenCode v2.3.2 (https://opencode.ai/docs/permissions/).
+// Rules are evaluated in order and the LAST matching rule wins, so broad defaults come first.
+//
+// Security note: Never store API keys in this file or commit .env files to Git.
+// Supply provider keys via environment variables or the local harness credential store.
+// Before installing third-party skills or MCP servers, read their source files,
+// pin exact commit hashes or releases in versions.md, and verify their licenses.
+//
+// Container isolation: Shell commands run with the host user's filesystem and network
+// authority. For sensitive archaeological or CRM projects, run the harness inside a
+// Docker container or Devcontainer to restrict filesystem and network blast radius.
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // Instruction isolation: Keep project AGENTS.md cleanly researcher-authored.
+  // Load any third-party tool or skill instructions from separate files via
+  // "instructions" instead of mixing installer-managed blocks into AGENTS.md:
+  // "instructions": [],
+  // e.g., "instructions": ["tools/r-style-rules.md", "tools/refcheck-notes.md"],
+
+  "permissions": [
+    // Ask before accessing any path outside this project folder.
+    { "action": "external_directory", "resource": "*", "effect": "ask" },
+
+    // Block credentials and restricted locational data from ever entering model context.
+    { "action": "read", "resource": "*.env", "effect": "deny" },
+    { "action": "read", "resource": "*.env.*", "effect": "deny" },
+    { "action": "read", "resource": "data/restricted/*", "effect": "deny" },
+
+    // Keep raw data and data dictionary read-only so the agent cannot alter source records.
+    { "action": "edit", "resource": "data/dart-points-public.csv", "effect": "deny" },
+    { "action": "edit", "resource": "data/data-dictionary.csv", "effect": "deny" },
+
+    // Require explicit approval for shell commands, allow read-only Git inspection, block remote pushes.
+    { "action": "shell", "resource": "*", "effect": "ask" },
+    { "action": "shell", "resource": "git status *", "effect": "allow" },
+    { "action": "shell", "resource": "git diff *", "effect": "allow" },
+    { "action": "shell", "resource": "git log *", "effect": "allow" },
+    { "action": "shell", "resource": "git push *", "effect": "deny" },
+
+    // Ask before any web request to reduce prompt-injection and unintended data-egress risks.
+    { "action": "webfetch", "resource": "*", "effect": "ask" },
+    { "action": "websearch", "resource": "*", "effect": "ask" }
+  ]
+}

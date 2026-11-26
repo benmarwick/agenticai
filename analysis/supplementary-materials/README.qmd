@@ -1,7 +1,7 @@
 ---
 title: "Supplementary Materials for 'How to Use Agentic AI for Responsible Archaeological Data Analysis'"
 bibliography: "../paper/references.bib"
-csl: "../templates/society-for-american-archaeology.csl"
+csl: "../templates/chicago-author-date.csl"
 link-citations: true
 format: 
   docx:
@@ -21,11 +21,29 @@ Taken together, these results suggest some practical guidelines: keep the most i
 
 ## The Three AGENTS.md Files
 
-- **`global-AGENTS.md`** This file affects models behavior across all projects where AI is used. It is mostly writing, formatting and epistemic rules to push the model to write efficiently and verify any claims it makes. We told our AI to generate a global AGENTS.md that applies to every project. On my computer this file is located in a typical location for global configuration files: `/Users/bmarwick/.config/opencode/AGENTS.md` 
+- **`global-AGENTS.md`** This file affects model behavior across all projects where AI is used. It combines writing, formatting, and epistemic rules with baseline rules for credentials, restricted data, and permissions to push the model to write efficiently, verify claims, and protect sensitive records. On Unix-like systems this file is located in a typical global configuration path: `~/.config/opencode/AGENTS.md` 
 
 - **`project-AGENTS.md`** This file provides technical context on the specific project, and directs the model on project-level tasks. It tells the model we are using the R programming language and writing in a Quarto document. It gives instructions to tools and MCP servers that were used on the project. It provides an agent coordination protocol for multiple agents to work together on the project without conflict. This file is mostly AI-generated from our instructions to the agent, and located at the top level of the project folder, e.g. `my-project/AGENTS.md`
 
 - **`paper-AGENTS.md`** This file attempts to guide the model on writing style. It is a mix of technical preferences (e.g. use inline R code for numbers in sentences in the Quarto document) and stylistic preferences (e.g. keep most sentences under 30 words and vary sentence length). The writing style instructions overlap with the global agents instructions, but here they are specifically tailored to the target journal and article type. This file is mostly AI-generated from our instructions to the agent, and is in the same directory as our Quarto document, e.g. `my-project/paper/AGENTS.md`
+
+## Worked Example (Supplemental Text 1)
+
+The directory `analysis/supplementary-materials/worked-example/` provides a self-contained example of the three-step workflow on the Fort Hood `DartPoints` dataset (`archdata::DartPoints`, GPL >= 2). The dialogue in `chat-transcript.md` is a simulated illustration paired with live executed R and Quarto code and rendered HTML output from that dataset.
+
+- **`README.md`**: Guide, concept-to-reviewer traceability matrix, delegation table, and independent reviewer rerun checklist.
+- **`chat-transcript.md`**: Simulated two-session transcript (five turns in Plan mode and ten turns in Build mode) across the four-step analysis plan, illustrating planning, Git diff inspection, and error recovery.
+- **`data/dart-points-public.csv`**: Publicly licensed Fort Hood projectile point measurements (`N = 91`, 15 columns) exported from `archdata::DartPoints` with `TARL` and `Quad` removed.
+- **`data/data-dictionary.csv`**: Column definitions, variable types, units or codes, missing-value counts, and documentation of the two withheld locational columns.
+- **`AGENTS.md`**: Project-level instructions covering archaeological context, research questions, approved and ruled-out methods, R and Quarto preferences, and restricted-data rules.
+- **`opencode.jsonc`**: OpenCode V2 (`v2.3.2`) permission rules blocking `.env`, `data/restricted/*`, raw-data edits, and `git push`, plus security and container-isolation notes and a commented `"instructions": []` isolation option.
+- **`.gitignore`**: Exclusion rules keeping `.env` credentials, `data/restricted/`, and transient R and Quarto cache artifacts out of version control.
+- **`plan.md`**: Four-step analysis plan recording Round 1 to Round 2 researcher revisions, forking paths, verification gates, and the Step 2 assertion amendment.
+- **`errors.md`**: Log of two simulated agent errors caught during Git diff review (silent parametric t-interval swap and global `drop_na()`), with quantitative impacts computed on the real dataset.
+- **`versions.md`**: Provenance record separating verified local R, Quarto, and package versions used to render the analysis from illustrative simulated session endpoints and pinned skill and MCP server commits.
+- **`references.bib`**: Eleven verified BibTeX entries cited in `dart-points-analysis.qmd`.
+- **`dart-points-analysis.qmd`**: Reproducible IMRaD Quarto source computing nonparametric summaries, bootstrap confidence intervals, Kruskal-Wallis tests, outlier sensitivity checks, and two `ggplot2` figures.
+- **`dart-points-analysis.html`**: Self-contained HTML report rendered from `dart-points-analysis.qmd`.
 
 ## References Cited
 
