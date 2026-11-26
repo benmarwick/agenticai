@@ -7,3 +7,4 @@ References,"Do the records match the cited publications, and do the inspected so
 Reproducibility,"Does the documented procedure work in a separate checkout with recorded dependencies? Are approved materials archived with licenses and access conditions?",@Marwick2017
 Disclosure,"Have you recorded tool versions, model identifiers where available, dates, and uses in the appropriate manuscript sections?",@Cooper2024; Journal instructions
 Human responsibility,"Can you explain and defend every analytical decision and authorize the release of the resulting materials?","@Monakhov2026; @Jonker2024"
+Data sovereignty and release,"Have affected communities and data custodians agreed on what code, derived data, and agent records may be published, and under what access tiers, licenses, or cultural provenance labels?","@Carroll2021; @Gupta2023; @Oruc2025"
