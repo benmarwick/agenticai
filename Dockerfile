@@ -1,5 +1,5 @@
-# Use Rocker's RStudio image as the base
-FROM rocker/tidyverse:4.6.1
+# Use Rocker's RStudio image as the base, pinned by digest (25 Nov 2026) so a re-pushed tag cannot change the image
+FROM rocker/tidyverse:4.6.1@sha256:6b8523ae3b6a948b5d71c9ac3994026aeac2d79d7f1e7421102207e84534ceae
 
 # Install Quarto and system dependencies for R packages
 # This layer is stable; cached until apt deps or Quarto version changes

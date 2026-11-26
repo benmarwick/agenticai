@@ -47,8 +47,18 @@ The **analysis** directory contains:
     illustrations
   - [:file\_folder:
     supplementary-materials](/analysis/supplementary-materials):
-    Supplementary materials including notes and other documents
-    prepared and collected during the analysis.
+    Supplementary materials including example `AGENTS.md` files, separated third-party tool instruction files (`AGENTS.zotero-cli.md`, `AGENTS.open-scholar-peer.md`), and the self-contained Fort Hood dart point worked example in [`worked-example/`](/analysis/supplementary-materials/worked-example) (Supplemental Text 1).
+
+## Reproducibility and Pinning
+
+What this compendium pins:
+
+- **`renv.lock`** pins 28 R packages required to render `analysis/paper/paper.qmd`.
+- **`Dockerfile`** pins the `rocker/tidyverse:4.6.1` base image by SHA-256 digest (Quarto 1.3.450 inside the container; Quarto 1.11.9 used on the local rendering machine).
+- **`analysis/figures/table-stack.csv`** pins default-branch commit hashes current on October 1, 2026 for all listed skills and MCP servers.
+- **`analysis/supplementary-materials/worked-example/versions.md`** records the exact local R (4.6.1), Quarto (1.11.9), and analysis package versions used to render Supplemental Text 1 (`dart-points-analysis.qmd` and `dart-points-analysis.html`).
+
+What cannot be repeated deterministically: hosted remote LLM sessions cannot be replayed to identical outputs because model providers update or retire endpoints over time. Readers can inspect and rerun the executable Quarto analyses, data, configuration files, and plans archived in this compendium.
 
 ### Licenses
 
