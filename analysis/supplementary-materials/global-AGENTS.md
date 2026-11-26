@@ -189,3 +189,10 @@ Before declaring a task complete:
 If you discover that an instruction in AGENTS.md or a relevant skill is
 incorrect, incomplete, or repeatedly causes mistakes, propose or make the
 smallest appropriate correction.
+
+## Credentials, Restricted Data, and Permissions
+
+- **API keys and secrets:** Never write API keys, tokens, or passwords into project files, harness configurations, prompts, or Git commits. Keep credentials in local environment variables or the harness credential store, and ignore `.env` and `.env.*` in `.gitignore`.
+- **Restricted archaeological data:** Never read, print, or transmit restricted locational metadata (such as site coordinates, trinomials, or sensitive cultural records) or files inside designated restricted folders (for example `data/restricted/`). Verify that sensitive fields are removed or replaced by a synthetic proxy before invoking remote models.
+- **Permissions and external actions:** Respect project permission rules in `opencode.jsonc`. Ask for researcher approval before running shell commands that modify state, fetching web content, or accessing paths outside the project directory, and never run `git push` automatically.
+- **Third-party skills and MCP servers:** Inspect source code and licenses before installing external skills or MCP servers, pin installed versions or commit hashes in project provenance logs, and isolate third-party instructions outside researcher-authored `AGENTS.md` files.

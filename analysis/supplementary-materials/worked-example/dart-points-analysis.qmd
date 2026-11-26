@@ -1,0 +1,406 @@
+---
+title: "Morphometric Comparison of Fort Hood Archaic Dart Points"
+subtitle: "Worked Example for 'How to Use Agentic AI for Responsible Archaeological Data Analysis'"
+date: 2026-11-25
+format:
+  html:
+    embed-resources: true
+    toc: true
+    toc-depth: 3
+    code-fold: true
+    code-tools: true
+    theme: cosmo
+    fig-width: 7
+    fig-height: 4.5
+    fig-dpi: 300
+bibliography: references.bib
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+#| code-fold: true
+
+library(tidyverse)
+library(boot)
+library(knitr)
+library(scales)
+library(RColorBrewer)
+library(ggbeeswarm)
+
+dart_points_raw <- read_csv(
+  "data/dart-points-public.csv",
+  show_col_types = FALSE
+)
+
+# Enforce data-integrity and privacy assertions required by AGENTS.md and plan.md
+stopifnot(
+  "Expected 91 specimens in dart-points-public.csv" = nrow(dart_points_raw) == 91L,
+  "Expected 15 public columns" = ncol(dart_points_raw) == 15L,
+  "Locational column TARL must not appear in public file" = !("TARL" %in% names(dart_points_raw)),
+  "Locational column Quad must not appear in public file" = !("Quad" %in% names(dart_points_raw)),
+  "Unexpected NAs in primary metric variables" =
+    sum(is.na(dart_points_raw$Length)) == 0L &&
+    sum(is.na(dart_points_raw$H.Length)) == 0L &&
+    sum(is.na(dart_points_raw$Weight)) == 0L
+)
+
+dart_points <- dart_points_raw |>
+  mutate(
+    Name = factor(Name),
+    haft_ratio = H.Length / Length
+  )
+```
+
+::: {.callout-note}
+## Provenance and Transparency Notice
+
+This Quarto report executes live R code on a real, openly licensed archaeological dataset: the Fort Hood Archaic dart point assemblage (DartPoints, $N = `r nrow(dart_points)`$) from the archdata R package v1.2-1 [@CarlsonRoth2021; @Carlson2017; GPL >= 2]. To demonstrate locational privacy hygiene, site trinomials (TARL) and survey grid codes (Quad) were removed prior to agent access (see data/data-dictionary.csv and opencode.jsonc). The accompanying dialogue in chat-transcript.md is a **transparently labeled simulated work session** demonstrating how a researcher directs, checks, and corrects an AI agent across plan.md, AGENTS.md, errors.md, and versions.md.
+:::
+
+# Introduction
+
+Metric variation in chipped stone projectile points reflects functional design, resharpening history, and regional typological conventions. In central Texas, Archaic dart point types recovered from pedestrian surveys at Fort Hood provide a well-documented benchmark assemblage classified by H. Blaine Ensor following @Futato1983 and published in @Carlson1987 and @Carlson2017. The assemblage comprises `r nrow(dart_points)` artifacts spanning `r n_distinct(dart_points$Name)` regional types: `r paste(levels(dart_points$Name), collapse = ", ")`.
+
+Following the analysis plan approved in plan.md, this study addresses three research questions:
+
+1. **Overall size:** Do the `r n_distinct(dart_points$Name)` Fort Hood dart point types differ reliably in overall size (maximum length and weight)?
+2. **Hafting proportions:** Do the types differ in relative hafting investment, measured as the haft-to-total-length ratio (haft length divided by maximum length)?
+3. **Outlier robustness:** Do omnibus group differences persist when extreme length outliers are excluded in a sensitivity check?
+
+# Methods
+
+## Data Source and Privacy Preparation
+
+The public input file (data/dart-points-public.csv) contains `r nrow(dart_points_raw)` observations and `r ncol(dart_points_raw)` variables derived from the DartPoints dataset in archdata [@CarlsonRoth2021]. Before exposing the file to the agent, the researcher stripped the two locational columns (TARL site trinomials and Quad survey grid codes) and configured opencode.jsonc to deny access to data/restricted/ and edits to data/. The setup chunk verifies row counts, column counts, absence of withheld locational columns, and complete observations on maximum length, haft length, and weight through explicit assertions.
+
+## Statistical Analysis
+
+All data preparation and visualization use the tidyverse collection [@Wickham2019], quasirandom point distributions from ggbeeswarm, and colorblind-safe ColorBrewer palettes (Dark2) via RColorBrewer. Group sample sizes are small and unequal (ranging from `r min(table(dart_points$Name))` to `r max(table(dart_points$Name))` specimens per type), and artifact lengths are right-skewed. We therefore summarize each type with medians, interquartile ranges (IQR), and 5,000-resample percentile bootstrap 95% confidence intervals [@DavisonHinkley1997] computed under a fixed seed (20261125). Omnibus differences across types are evaluated with Kruskal-Wallis rank-sum tests, the standard nonparametric alternative to one-way analysis of variance for skewed or small-sample archaeological assemblages [@Carlson2017; @Drennan2009].
+
+To test robustness to extreme specimens without deleting data silently, we flag points exceeding the global 1.5 x IQR upper length fence and re-run the omnibus tests and Pedernales bootstrap interval on the trimmed sample. Finally, we compare our approved specification against the two unapproved agent substitutions logged in errors.md (global complete-case deletion and parametric t-distribution intervals around group means).
+
+# Results
+
+## Missing Data Audit
+
+```{r}
+#| label: missing-data-audit
+
+# Missingness audit (per variable, never dropping rows globally)
+missing_audit <- tibble(
+  Variable = names(dart_points_raw),
+  Missing = vapply(dart_points_raw, function(x) sum(is.na(x)), integer(1)),
+  Complete = nrow(dart_points_raw) - Missing,
+  Percent_Missing = round(100 * Missing / nrow(dart_points_raw), 1)
+) |>
+  filter(Missing > 0) |>
+  arrange(desc(Missing))
+
+n_complete_all <- nrow(drop_na(dart_points_raw))
+n_dropped_global <- nrow(dart_points_raw) - n_complete_all
+```
+
+All `r nrow(dart_points)` specimens have complete measurements for maximum length, maximum width, maximum thickness, haft length, and weight. Missing values occur in basal width (`r sum(is.na(dart_points$B.Width))` points), juncture width (`r sum(is.na(dart_points$J.Width))` point), and the six categorical shape and orientation columns (`r sum(is.na(dart_points$Blade.Sh))` points each; @tbl-missing). Applying global complete-case deletion would discard `r n_dropped_global` specimens (`r round(100 * n_dropped_global / nrow(dart_points), 1)`% of the assemblage), leaving only `r n_complete_all` points. All primary analyses therefore retain all `r nrow(dart_points)` artifacts and report basal width completeness per type.
+
+```{r}
+#| label: tbl-missing
+#| tbl-cap: "Variables with missing values in dart-points-public.csv. Primary size and haft variables have zero missing observations."
+
+kable(
+  missing_audit,
+  col.names = c("Variable", "Missing (n)", "Complete (n)", "Missing (%)"),
+  align = c("l", "r", "r", "r")
+)
+```
+
+## Size and Hafting Proportions
+
+```{r}
+#| label: size-haft-summary
+
+# Helper for percentile bootstrap 95% CI around group medians
+boot_median_ci <- function(x, R = 5000L) {
+  b <- boot(data = x, statistic = function(d, i) median(d[i]), R = R)
+  ci <- boot.ci(b, type = "perc")$percent[4:5]
+  tibble(median = median(x), iqr = IQR(x), ci_low = ci[1], ci_high = ci[2])
+}
+
+set.seed(20261125)
+length_summary <- dart_points |>
+  group_by(Name) |>
+  summarise(
+    n = n(),
+    n_bwidth = sum(!is.na(B.Width)),
+    stats = list(boot_median_ci(Length)),
+    weight_med = median(Weight),
+    .groups = "drop"
+  ) |>
+  unnest(stats) |>
+  rename(length_med = median, length_iqr = iqr, length_lo = ci_low, length_hi = ci_high)
+
+set.seed(20261125)
+haft_summary <- dart_points |>
+  group_by(Name) |>
+  summarise(stats = list(boot_median_ci(haft_ratio)), .groups = "drop") |>
+  unnest(stats) |>
+  rename(haft_med = median, haft_iqr = iqr, haft_lo = ci_low, haft_hi = ci_high)
+
+type_summary <- left_join(length_summary, haft_summary, by = "Name") |>
+  arrange(desc(length_med))
+
+# Omnibus Kruskal-Wallis tests (full assemblage)
+kw_length <- kruskal.test(Length ~ Name, data = dart_points)
+kw_weight <- kruskal.test(Weight ~ Name, data = dart_points)
+kw_haft <- kruskal.test(haft_ratio ~ Name, data = dart_points)
+
+# Global 1.5 x IQR upper length fence (used in figures and sensitivity check)
+q_len <- quantile(dart_points$Length, probs = c(0.25, 0.75))
+upper_fence <- as.numeric(q_len[2] + 1.5 * (q_len[2] - q_len[1]))
+outliers_len <- dart_points |>
+  filter(Length > upper_fence) |>
+  arrange(desc(Length))
+
+# Convenience slices for inline R reporting
+ped_row <- filter(type_summary, Name == "Pedernales")
+darl_row <- filter(type_summary, Name == "Darl")
+ensor_row <- filter(type_summary, Name == "Ensor")
+wells_row <- filter(type_summary, Name == "Wells")
+travis_row <- filter(type_summary, Name == "Travis")
+```
+
+@tbl-summary summarizes size and relative hafting proportions across the `r n_distinct(dart_points$Name)` types. Kruskal-Wallis tests show strong between-type variation in maximum length ($\chi^2 = `r round(kw_length$statistic, 2)`$, $df = `r kw_length$parameter`$, $p = `r signif(kw_length$p.value, 3)`$), weight ($\chi^2 = `r round(kw_weight$statistic, 2)`$, $df = `r kw_weight$parameter`$, $p = `r signif(kw_weight$p.value, 3)`$), and relative haft length ($\chi^2 = `r round(kw_haft$statistic, 2)`$, $df = `r kw_haft$parameter`$, $p = `r signif(kw_haft$p.value, 3)`$).
+
+In overall size (@fig-length-ci), Pedernales points are longest (median `r round(ped_row$length_med, 1)` mm, 95% bootstrap CI [`r round(ped_row$length_lo, 1)`, `r round(ped_row$length_hi, 1)`] mm; median weight `r round(ped_row$weight_med, 1)` g), followed by Wells (`r round(wells_row$length_med, 1)` mm, [`r round(wells_row$length_lo, 1)`, `r round(wells_row$length_hi, 1)`] mm; `r round(wells_row$weight_med, 1)` g) and Travis (`r round(travis_row$length_med, 1)` mm, [`r round(travis_row$length_lo, 1)`, `r round(travis_row$length_hi, 1)`] mm; `r round(travis_row$weight_med, 1)` g). Ensor (`r round(ensor_row$length_med, 1)` mm, [`r round(ensor_row$length_lo, 1)`, `r round(ensor_row$length_hi, 1)`] mm; `r round(ensor_row$weight_med, 1)` g) and Darl (`r round(darl_row$length_med, 1)` mm, [`r round(darl_row$length_lo, 1)`, `r round(darl_row$length_hi, 1)`] mm; `r round(darl_row$weight_med, 1)` g) are substantially shorter and lighter.
+
+Relative hafting proportions separate types that overlap in total length (@fig-length-vs-haft). Although Ensor and Darl share similar median lengths, Ensor exhibits the shortest relative haft element (median `r round(ensor_row$haft_med, 3)`, 95% CI [`r round(ensor_row$haft_lo, 3)`, `r round(ensor_row$haft_hi, 3)`]), whereas Wells devotes roughly one-third of total length to its contracting haft (`r round(wells_row$haft_med, 3)`, [`r round(wells_row$haft_lo, 3)`, `r round(wells_row$haft_hi, 3)`]). Darl (`r round(darl_row$haft_med, 3)`, [`r round(darl_row$haft_lo, 3)`, `r round(darl_row$haft_hi, 3)`]), Pedernales (`r round(ped_row$haft_med, 3)`, [`r round(ped_row$haft_lo, 3)`, `r round(ped_row$haft_hi, 3)`]), and Travis (`r round(travis_row$haft_med, 3)`, [`r round(travis_row$haft_lo, 3)`, `r round(travis_row$haft_hi, 3)`]) occupy intermediate positions.
+
+```{r}
+#| label: tbl-summary
+#| tbl-cap: "Dart point size and relative hafting proportions by type, with 5,000-resample percentile bootstrap 95% confidence intervals (seed = 20261125)."
+
+type_summary |>
+  mutate(
+    Length_CI = sprintf("%.1f [%.1f, %.1f]", length_med, length_lo, length_hi),
+    Haft_CI = sprintf("%.3f [%.3f, %.3f]", haft_med, haft_lo, haft_hi),
+    Length_IQR = round(length_iqr, 1),
+    Weight_Med = round(weight_med, 1)
+  ) |>
+  select(
+    Type = Name,
+    n,
+    `n (B.Width)` = n_bwidth,
+    `Length Median [95% Boot CI] (mm)` = Length_CI,
+    `Length IQR (mm)` = Length_IQR,
+    `Weight Median (g)` = Weight_Med,
+    `Haft Ratio Median [95% Boot CI]` = Haft_CI
+  ) |>
+  kable(align = c("l", "r", "r", "r", "r", "r", "r"))
+```
+
+```{r}
+#| label: fig-length-ci
+#| fig-cap: "Fort Hood Archaic dart point maximum lengths (mm) by type. Quasirandom beeswarm points represent individual specimens; large filled points and horizontal error bars show group medians and 5,000-resample percentile bootstrap 95% confidence intervals. The dashed vertical line marks the global 1.5 x IQR upper outlier fence."
+
+type_order <- type_summary |>
+  arrange(length_med) |>
+  pull(Name) |>
+  as.character()
+
+dp_plot <- dart_points |>
+  mutate(Name = factor(as.character(Name), levels = type_order))
+
+sum_plot <- type_summary |>
+  mutate(Name = factor(as.character(Name), levels = type_order))
+
+ggplot() +
+  geom_vline(xintercept = upper_fence, linetype = "dashed") +
+  geom_quasirandom(
+    data = dp_plot,
+    aes(x = Length, y = Name, color = Name),
+    alpha = 0.45
+  ) +
+  geom_errorbarh(
+    data = sum_plot,
+    aes(xmin = length_lo, xmax = length_hi, y = Name, color = Name),
+    height = 0.2
+  ) +
+  geom_point(
+    data = sum_plot,
+    aes(x = length_med, y = Name, color = Name),
+    size = 3
+  ) +
+  scale_color_brewer(palette = "Dark2", guide = "none") +
+  labs(x = "Maximum length (mm)", y = NULL) +
+  theme_minimal()
+```
+
+```{r}
+#| label: fig-length-vs-haft
+#| fig-cap: "Maximum length (mm) versus relative hafting proportion (H.Length / Length) across the five Fort Hood dart point types. Ensor points cluster at compact haft proportions and Wells points at longer contracting hafts. The dashed vertical line marks the global 1.5 x IQR upper length fence, with extreme Pedernales specimens labeled by catalog ID."
+
+ggplot(dart_points, aes(x = Length, y = haft_ratio, color = Name, shape = Name)) +
+  geom_vline(xintercept = upper_fence, linetype = "dashed") +
+  geom_point(alpha = 0.85) +
+  geom_text(
+    data = outliers_len,
+    aes(label = Catalog),
+    nudge_y = 0.015,
+    size = 3,
+    show.legend = FALSE
+  ) +
+  scale_color_brewer(palette = "Dark2", name = "Type") +
+  scale_shape_discrete(name = "Type") +
+  scale_y_continuous(labels = percent_format(accuracy = 1)) +
+  labs(
+    x = "Maximum length (mm)",
+    y = "Haft element proportion (H.Length / Length)"
+  ) +
+  theme_minimal()
+```
+
+## Sensitivity and Methodological Checks
+
+```{r}
+#| label: outlier-sensitivity
+
+# Sensitivity check excluding extreme length outliers above the 1.5 x IQR fence
+dp_trimmed <- filter(dart_points, Length <= upper_fence)
+kw_len_trim <- kruskal.test(Length ~ Name, data = dp_trimmed)
+kw_haft_trim <- kruskal.test(haft_ratio ~ Name, data = dp_trimmed)
+
+set.seed(20261125)
+ped_trim_ci <- boot_median_ci(
+  dp_trimmed |> filter(Name == "Pedernales") |> pull(Length)
+)
+```
+
+`r nrow(outliers_len)` Pedernales specimens exceed the global 1.5 x IQR upper length fence of `r round(upper_fence, 1)` mm: catalog IDs `r paste(outliers_len$Catalog, sprintf("(%.1f mm)", outliers_len$Length), collapse = ", ")` (@fig-length-vs-haft). Excluding these `r nrow(outliers_len)` specimens (remaining sample size `r nrow(dp_trimmed)`) lowers the Pedernales median length modestly from `r round(ped_row$length_med, 1)` mm to `r round(ped_trim_ci$median, 1)` mm (95% bootstrap CI [`r round(ped_trim_ci$ci_low, 1)`, `r round(ped_trim_ci$ci_high, 1)`] mm), while omnibus Kruskal-Wallis differences remain strong for both maximum length ($\chi^2 = `r round(kw_len_trim$statistic, 2)`$, $p = `r signif(kw_len_trim$p.value, 3)`$) and haft ratio ($\chi^2 = `r round(kw_haft_trim$statistic, 2)`$, $p = `r signif(kw_haft_trim$p.value, 3)`$; @tbl-sensitivity).
+
+```{r}
+#| label: tbl-sensitivity
+#| tbl-cap: "Outlier sensitivity comparison between the full assemblage and the trimmed assemblage excluding extreme Pedernales points above the 1.5 x IQR length fence."
+
+sensitivity_tbl <- tibble(
+  Specification = c(
+    "Full assemblage (primary)",
+    sprintf("Excluding Length > %.1f mm", upper_fence)
+  ),
+  N = c(nrow(dart_points), nrow(dp_trimmed)),
+  `Pedernales n` = c(
+    sum(dart_points$Name == "Pedernales"),
+    sum(dp_trimmed$Name == "Pedernales")
+  ),
+  `Pedernales Length Median [95% CI] (mm)` = c(
+    sprintf("%.1f [%.1f, %.1f]", ped_row$length_med, ped_row$length_lo, ped_row$length_hi),
+    sprintf("%.1f [%.1f, %.1f]", ped_trim_ci$median, ped_trim_ci$ci_low, ped_trim_ci$ci_high)
+  ),
+  `Length Kruskal-Wallis chi2 (p)` = c(
+    sprintf("%.2f (p = %.2e)", kw_length$statistic, kw_length$p.value),
+    sprintf("%.2f (p = %.2e)", kw_len_trim$statistic, kw_len_trim$p.value)
+  ),
+  `Haft Ratio Kruskal-Wallis chi2 (p)` = c(
+    sprintf("%.2f (p = %.4f)", kw_haft$statistic, kw_haft$p.value),
+    sprintf("%.2f (p = %.4f)", kw_haft_trim$statistic, kw_haft_trim$p.value)
+  )
+)
+
+kable(sensitivity_tbl, align = c("l", "r", "r", "r", "r", "r"))
+```
+
+```{r}
+#| label: method-error-comparison
+
+# Methodological comparison against rejected agent errors
+t_full_raw <- dart_points |>
+  group_by(Name) |>
+  summarise(
+    m = mean(Length),
+    se = sd(Length) / sqrt(n()),
+    lo = m - qt(0.975, n() - 1) * se,
+    hi = m + qt(0.975, n() - 1) * se,
+    .groups = "drop"
+  )
+
+err_both_raw <- dart_points_raw |>
+  drop_na() |>
+  group_by(Name) |>
+  summarise(
+    n_drop = n(),
+    m = mean(Length),
+    se = sd(Length) / sqrt(n()),
+    lo = m - qt(0.975, n() - 1) * se,
+    hi = m + qt(0.975, n() - 1) * se,
+    .groups = "drop"
+  )
+
+ped_t <- filter(t_full_raw, Name == "Pedernales")
+travis_t <- filter(t_full_raw, Name == "Travis")
+ped_drop <- filter(err_both_raw, Name == "Pedernales")
+```
+
+@tbl-method-check quantifies the two unapproved agent errors caught during Git diff inspection (chat-transcript.md and errors.md). On the full assemblage, replacing bootstrap medians with parametric mean t-intervals shifts Pedernales upward by `r round(ped_t$m - ped_row$length_med, 1)` mm (`r round(ped_row$length_med, 1)` to `r round(ped_t$m, 1)` mm) and Travis upward by `r round(travis_t$m - travis_row$length_med, 1)` mm (`r round(travis_row$length_med, 1)` to `r round(travis_t$m, 1)` mm). Combining that swap with global complete-case deletion deletes `r round(100 * (ped_row$n - ped_drop$n_drop) / ped_row$n, 1)`% of Pedernales points (`r ped_row$n` down to `r ped_drop$n_drop`) and inflates the Pedernales estimate to `r round(ped_drop$m, 1)` mm (+`r round(ped_drop$m - ped_row$length_med, 1)` mm above the approved median).
+
+```{r}
+#| label: tbl-method-check
+#| tbl-cap: "Comparison of Length estimates under the approved workflow (full sample, bootstrap median CI) versus the two unapproved agent substitutions caught during Git diff review."
+
+method_check <- type_summary |>
+  transmute(
+    Type = as.character(Name),
+    `Approved n` = n,
+    `Approved Median [Boot 95% CI]` = sprintf("%.1f [%.1f, %.1f]", length_med, length_lo, length_hi)
+  ) |>
+  left_join(
+    t_full_raw |>
+      transmute(
+        Type = as.character(Name),
+        `Parametric Mean [t 95% CI]` = sprintf("%.1f [%.1f, %.1f]", m, lo, hi)
+      ),
+    by = "Type"
+  ) |>
+  left_join(
+    err_both_raw |>
+      transmute(
+        Type = as.character(Name),
+        `drop_na() n` = n_drop,
+        `drop_na() Mean [t 95% CI]` = sprintf("%.1f [%.1f, %.1f]", m, lo, hi)
+      ),
+    by = "Type"
+  )
+
+kable(method_check, align = c("l", "r", "r", "r", "r", "r"))
+```
+
+# Discussion
+
+1. **Do the `r n_distinct(dart_points$Name)` Fort Hood dart point types differ reliably in overall size (maximum length and weight)?** Yes. As shown in @fig-length-ci and @tbl-summary, overall artifact size separates clearly into larger types (Pedernales, Wells, and Travis, with median lengths from `r round(travis_row$length_med, 1)` to `r round(ped_row$length_med, 1)` mm and median weights from `r round(travis_row$weight_med, 1)` to `r round(ped_row$weight_med, 1)` g) and smaller types (Ensor and Darl, with median lengths of `r round(ensor_row$length_med, 1)` and `r round(darl_row$length_med, 1)` mm and median weights of `r round(ensor_row$weight_med, 1)` and `r round(darl_row$weight_med, 1)` g). Omnibus Kruskal-Wallis tests confirm both length ($p = `r signif(kw_length$p.value, 3)`$) and weight ($p = `r signif(kw_weight$p.value, 3)`$) differences across the assemblage.
+2. **Do the types differ in relative hafting investment (haft length divided by maximum length)?** Yes. @fig-length-vs-haft demonstrates that hafting proportions separate types that overlap in overall length. Ensor points display compact notched hafts averaging `r round(100 * ensor_row$haft_med, 1)`% of total length (95% CI [`r round(100 * ensor_row$haft_lo, 1)`%, `r round(100 * ensor_row$haft_hi, 1)`%]), whereas Wells points devote `r round(100 * wells_row$haft_med, 1)`% of total length ([`r round(100 * wells_row$haft_lo, 1)`%, `r round(100 * wells_row$haft_hi, 1)`%]) to long contracting stems ($p = `r signif(kw_haft$p.value, 3)`$). This two-axis separation matches regional typological distinctions recorded by @Carlson1987 and @Carlson2017 following @Futato1983.
+3. **Do omnibus differences persist when extreme length outliers are excluded?** Yes. Removing the `r nrow(outliers_len)` Pedernales outliers exceeding `r round(upper_fence, 1)` mm (@fig-length-ci and @fig-length-vs-haft; @tbl-sensitivity) shifts the Pedernales median by only `r round(ped_row$length_med - ped_trim_ci$median, 1)` mm (from `r round(ped_row$length_med, 1)` to `r round(ped_trim_ci$median, 1)` mm) and leaves both length ($p = `r signif(kw_len_trim$p.value, 3)`$) and haft-ratio ($p = `r signif(kw_haft_trim$p.value, 3)`$) group differences intact.
+
+## Regional Anthropological Implications
+
+Placed within the Central Texas Archaic chronological sequence, the shift from larger, heavier stemmed points such as Pedernales, Travis, and Wells toward smaller, lighter Late Archaic forms such as Ensor and Darl (@fig-length-ci; @fig-length-vs-haft) reflects long-term reorganization of hunter-gatherer subsistence, mobility, and weapon technology across the Edwards Plateau and adjacent prairie margins [@Prewitt1981; @Collins1995; @Collins2004]. Regional syntheses link the Middle-to-Late Archaic transition to shifting prey availability, including fluctuating bison populations, alongside intensified plant processing reflected in widespread burned-rock middens and evolving patterns of residential and logistical mobility [@Collins2004]. In this context, the compact notched hafting geometry of Ensor and the reduced length and mass of both Ensor and Darl point to lighter atlatl dart designs whose smaller dimensions anticipate the mechanical and metric convergence toward bow-and-arrow projectile technology at the close of the Archaic [@Shott1997; @Collins2004].
+
+::: {.callout-note}
+## Workflow Verification and Reproducibility
+
+Beyond the Fort Hood lithic results, @tbl-method-check illustrates why a researcher-directed workflow requires inspecting code and Git diffs rather than relying on agent summaries. Without code inspection, a clean-running script that quietly dropped `r n_dropped_global` specimens (`r round(100 * n_dropped_global / nrow(dart_points), 1)`% of the dataset) and swapped bootstrap medians for parametric means would have distorted Pedernales length by +`r round(ped_drop$m - ped_row$length_med, 1)` mm. That risk reflects automation bias, the tendency to accept fluent, error-free agent output without checking the underlying code, as flagged in Table 2 of the main manuscript. Recording analytical rules in AGENTS.md, locking methods in plan.md, and checking rendered outputs in Quarto keep every substantive choice traceable and rerunnable by independent reviewers.
+:::
+
+```{r}
+#| label: session-info
+#| code-fold: true
+
+cat("R version:", R.version.string, "\n")
+cat("Platform:", R.version$platform, "\n")
+cat("Loaded package versions:\n")
+for (p in c("tidyverse", "boot", "knitr", "scales", "RColorBrewer", "ggbeeswarm")) {
+  cat(sprintf("  - %s: %s\n", p, as.character(packageVersion(p))))
+}
+```
+
+# References
