@@ -47,7 +47,7 @@ The **analysis** directory contains:
     illustrations
   - [:file\_folder:
     supplementary-materials](/analysis/supplementary-materials):
-    Supplementary materials including example `AGENTS.md` files, separated third-party tool instruction files (`AGENTS.zotero-cli.md`, `AGENTS.open-scholar-peer.md`), and the self-contained Fort Hood dart point worked example in [`worked-example/`](/analysis/supplementary-materials/worked-example) (Supplemental Text 1).
+    Supplementary materials including example `AGENTS.md` files, the separated third-party tool instruction file (`AGENTS.open-scholar-peer.md`), and the self-contained Fort Hood dart point worked example in [`worked-example/`](/analysis/supplementary-materials/worked-example) (Supplemental Text 1).
 
 ## Reproducibility and Pinning
 

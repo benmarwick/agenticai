@@ -87,7 +87,7 @@ If another agent holds the claim you need:
 
 When the same logical task appears in two places, one agent does the work and
 the other reviews. The pipeline skills in this environment
-(`deep-research`, `academic-pipeline`, `academic-paper-reviewer`) already stage
+(`Deep-Research-skills`, `paperdoctor`, `open-scholar-peer`) already stage
 production and review; run one pipeline at a time, do not run two sessions of
 the same pipeline against the same files.
 
@@ -114,4 +114,4 @@ Edit the manuscript (`analysis/paper/paper.qmd`) and the README
 
 ## Third-Party Instructions
 
-This file contains only the researcher's own instructions. Tool installers for the zotero-cli skill and Open ScholarPeer wrote their own instruction blocks into this file. Those blocks now live in `AGENTS.zotero-cli.md` and `AGENTS.open-scholar-peer.md` and load through the `instructions` list in `opencode.jsonc`. Read both files before each tool update, because an installer may rewrite them.
+This file contains only the researcher's own instructions. The tool installer for Open ScholarPeer wrote its own instruction block into the project file. That block now lives in `AGENTS.open-scholar-peer.md` and loads through the `instructions` list in `opencode.jsonc`. Read it before each tool update, because an installer may rewrite it.

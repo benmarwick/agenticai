@@ -1,4 +1,4 @@
 Practice,Actions,Problem it addresses
-Learn the research tools and standards,"Practice R analysis, Quarto rendering, and Git review; check calculations against known results","Code and reports accepted without understanding the calculation or inspecting changes [@Wilson2014]"
+Learn the research tools and standards,"Practice R analysis, Quarto rendering, and Git review; check calculations against known results","Code and reports accepted without understanding the calculation or inspecting changes; @Wilson2014"
 Configure an agent harness,"Select a model and harness, specify project conventions, and test permissions","Uncontrolled file changes or sharing of project content with unapproved services"
-Use skills and tools to research and analyze,"Retrieve sources, critique a researcher-written plan, execute approved code, and verify and archive the results","Unsupported citations, unsuitable methods, and untested outputs [@Leung2023; @Messeri2024]"
+Use skills and tools to research and analyze,"Retrieve sources, critique a researcher-written plan, execute approved code, and verify and archive the results","Unsupported citations, unsuitable methods, and untested outputs; @Leung2023, @Messeri2024"

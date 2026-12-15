@@ -11,7 +11,7 @@ Before opening OpenCode (`v2.3.2`) in the IDE terminal pane, the archaeologist c
 1. **Data privacy separation (Step 2, Table 5):** Exports the 91-row Fort Hood `DartPoints` table from `archdata` v1.2-1, places the full table (including `TARL` site trinomials and `Quad` survey grid codes) inside `data/restricted/`, and writes a public working copy without locational columns to `data/dart-points-public.csv` (91 rows, 15 columns) alongside `data/data-dictionary.csv`.
 2. **Permission guardrails (`opencode.jsonc`):** Configures OpenCode V2 rules denying reads on `*.env` and `data/restricted/*`, denying edits to `data/dart-points-public.csv`, asking before shell and web calls, and blocking `git push`. API keys remain in environment variables outside the repository.
 3. **Initial project context (`AGENTS.md`):** Writes an initial project-specific `AGENTS.md` describing the Fort Hood Archaic context, research questions, unit of observation, variable dictionary, coding and reporting preferences, restricted-data boundaries, CARE/community note, and step-by-step Git rules. Specific statistical choices (`Methods Decided` and `Methods Ruled Out`) are left open until Plan mode finalizes `plan.md`.
-4. **Provenance and license check (`versions.md`):** Reviews the source code and licenses of three MIT-licensed skills (`r-style-guide`, `tidyverse-patterns`, `quarto-authoring`) and two MIT-licensed MCP servers (`r-mcptools`, `refcheck`), intentionally skipping non-commercial or AGPL tools so the stack remains usable for CRM practitioners.
+4. **Provenance and license check (`versions.md`):** Reviews the source code and licenses of three MIT-licensed skills (`r-style-guide`, `tidyverse-patterns`, `quarto-authoring`) and the MIT-licensed `refcheck` MCP server, intentionally skipping tools with non-commercial or copyleft restrictions so the stack remains usable for CRM practitioners.
 
 ------------------------------------------------------------------------
 
@@ -93,13 +93,13 @@ Before opening OpenCode (`v2.3.2`) in the IDE terminal pane, the archaeologist c
 
 ### Turn 1: Archaeologist (Build Step 1: Data Audit and Verified Citations)
 
-> Read `@AGENTS.md` and `@plan.md`. Execute **Step 1 only**: verify `data/dart-points-public.csv` structure using `r-mcptools`, retrieve verified BibTeX entries for Carlson (2017), Carlson et al. (1987), Futato (1983), Carlson and Roth (2021, `archdata` 1.2-1), Davison and Hinkley (1997), and Wickham et al. (2019) using the `refcheck` MCP server, and write `references.bib`. Stop after Step 1.
+> Read `@AGENTS.md` and `@plan.md`. Execute **Step 1 only**: verify `data/dart-points-public.csv` structure with `Rscript`, retrieve verified BibTeX entries for Carlson (2017), Carlson et al. (1987), Futato (1983), Carlson and Roth (2021, `archdata` 1.2-1), Davison and Hinkley (1997), and Wickham et al. (2019) using the `refcheck` MCP server, and write `references.bib`. Stop after Step 1.
 
 ### Turn 2: AI Agent (Build Step 1 Result)
 
 *Tool and MCP calls:*
 
-- `r-mcptools` (researcher approved shell/R prompt): verified 91 rows, 15 columns, 0 NAs in `Length`/`H.Length`/`Weight`, 22 NAs in `B.Width`, and absence of `TARL`/`Quad`.
+- Shell tool (`Rscript`, researcher approved shell prompt): verified 91 rows, 15 columns, 0 NAs in `Length`/`H.Length`/`Weight`, 22 NAs in `B.Width`, and absence of `TARL`/`Quad`.
 - `refcheck` MCP (`webfetch` prompt approved by researcher): verified DOIs for `Carlson2017` (`10.1017/9781139628730`), `DavisonHinkley1997` (`10.1017/CBO9780511802843`), and `Wickham2019` (`10.21105/joss.01686`), plus CRAN and archival metadata for `CarlsonRoth2021`, `Carlson1987`, and `Futato1983`.
 - Wrote `references.bib` with 6 verified entries.
 
@@ -118,13 +118,13 @@ Assisted-by: qwen/qwen3-coder (OpenCode v2.3.2)
 
 ### Turn 3: Archaeologist (Build Step 2: Core Summaries and Bootstrap CIs)
 
-> Execute **Step 2 of `@plan.md` only**: create `dart-points-analysis.qmd` with the data-loading audit, per-type medians, 5,000-resample percentile bootstrap 95% CIs (`seed = 20261125`) for `Length` and `haft_ratio`, and Kruskal-Wallis tests. Run the chunks via `r-mcptools` to verify there are no R errors, then stop for my diff review.
+> Execute **Step 2 of `@plan.md` only**: create `dart-points-analysis.qmd` with the data-loading audit, per-type medians, 5,000-resample percentile bootstrap 95% CIs (`seed = 20261125`) for `Length` and `haft_ratio`, and Kruskal-Wallis tests. Run the chunks via `Rscript` / `quarto render` to verify there are no R errors, then stop for my diff review.
 
 ### Turn 4: AI Agent (Build Step 2 Initial Draft: Contains Two Subtle Errors!)
 
 *Skills auto-loaded by harness:* `r-style-guide`, `tidyverse-patterns`, `quarto-authoring`.
 
-*Tool calls:* Wrote initial `dart-points-analysis.qmd` and executed R chunks via `r-mcptools` (exit code 0, zero warnings).
+*Tool calls:* Wrote initial `dart-points-analysis.qmd` and executed R chunks via `quarto render` (exit code 0, zero warnings).
 
 > Step 2 is complete. I created `dart-points-analysis.qmd`, cleaned missing values, computed 95% confidence intervals for each dart point type as specified in `plan.md`, and ran Kruskal-Wallis tests. All chunks ran without errors.
 >
@@ -167,7 +167,7 @@ Assisted-by: qwen/qwen3-coder (OpenCode v2.3.2)
 
 ### Turn 6: AI Agent (Build Step 2 Corrected)
 
-*Tool calls:* Edited `dart-points-analysis.qmd` and re-ran chunks via `r-mcptools`.
+*Tool calls:* Edited `dart-points-analysis.qmd` and re-ran chunks via `quarto render`.
 
 > Corrected both errors. Here is the relevant diff:
 
@@ -221,7 +221,7 @@ Assisted-by: qwen/qwen3-coder (OpenCode v2.3.2)
 *Tool and MCP calls:*
 
 - `refcheck` MCP (`webfetch` prompt approved by researcher): verified DOIs for `Drennan2009` (`10.1007/978-1-4419-0413-3`) and `Shott1997` (`10.2307/282380`), plus bibliographic records for `Prewitt1981`, `Collins1995`, and `Collins2004`; appended the 5 verified entries to `references.bib` (now 11 verified entries total: `Carlson2017`, `Carlson1987`, `CarlsonRoth2021`, `Collins1995`, `Collins2004`, `DavisonHinkley1997`, `Drennan2009`, `Futato1983`, `Prewitt1981`, `Shott1997`, and `Wickham2019`).
-- Edited `dart-points-analysis.qmd` and verified execution via `r-mcptools`.
+- Edited `dart-points-analysis.qmd` and verified execution via `quarto render`.
 
 > Step 3 is complete.
 >

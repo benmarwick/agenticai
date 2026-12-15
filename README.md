@@ -16,14 +16,14 @@ Our pre-print is online here:
 
 > Marwick, B. (2026). *How to Use Agentic AI for Responsible
 > Archaeological Data Analysis*. Advances in Archaeological Practice
-> Accessed 25 Nov 2026. Online at <https://doi.org/xxx/xxx>
+> Accessed 14 Dec 2026. Online at <https://doi.org/xxx/xxx>
 
 ### How to cite
 
 Please cite this compendium as:
 
 > Marwick, B. (2026). *Compendium for How to Use Agentic AI for
-> Responsible Archaeological Data Analysis*. Accessed 25 Nov 2026.
+> Responsible Archaeological Data Analysis*. Accessed 14 Dec 2026.
 > Online at <https://doi.org/xxx/xxx>
 
 ## Contents
@@ -40,9 +40,9 @@ The **analysis** directory contains:
   illustrations
 - [:file_folder:
   supplementary-materials](./analysis/supplementary-materials):
-  Supplementary materials including example `AGENTS.md` files, separated
-  third-party tool instruction files (`AGENTS.zotero-cli.md`,
-  `AGENTS.open-scholar-peer.md`), and the self-contained Fort Hood dart
+  Supplementary materials including example `AGENTS.md` files, the
+  separated third-party tool instruction file
+  (`AGENTS.open-scholar-peer.md`), and the self-contained Fort Hood dart
   point worked example in
   [`worked-example/`](./analysis/supplementary-materials/worked-example)
   (Supplemental Text 1).

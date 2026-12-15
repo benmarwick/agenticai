@@ -27,7 +27,7 @@ Taken together, these results suggest some practical guidelines: keep the most i
 
 - **`paper-AGENTS.md`** This file attempts to guide the model on writing style. It is a mix of technical preferences (e.g. use inline R code for numbers in sentences in the Quarto document) and stylistic preferences (e.g. keep most sentences under 30 words and vary sentence length). The writing style instructions overlap with the global agents instructions, but here they are specifically tailored to the target journal and article type. This file is mostly AI-generated from our instructions to the agent, and is in the same directory as our Quarto document, e.g. `my-project/paper/AGENTS.md`
 
-- **`AGENTS.zotero-cli.md` and `AGENTS.open-scholar-peer.md`** These standalone files separate third-party installer-managed instruction blocks (for `zotero-cli` and Open ScholarPeer) from the researcher's own project instructions in `project-AGENTS.md`.
+- **`AGENTS.open-scholar-peer.md`** This standalone file separates the third-party installer-managed instruction block for Open ScholarPeer from the researcher's own project instructions in `project-AGENTS.md`.
 
 ## Worked Example (Supplemental Text 1)
 
