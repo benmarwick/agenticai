@@ -10,6 +10,8 @@ renv/python/
 renv/sandbox/
 renv/staging/
 CLAIMS/
+/docs/
+/.playwright-mcp/
 .httr-oauth
 .DS_Store
 .quarto
